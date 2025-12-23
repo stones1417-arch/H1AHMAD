@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>منصة المسجد النبوي | Live Ops</title>
+
+<style>
+:root{
+  --g1:#0b3b2a; --g2:#0f5132; --g3:#198754; --gold:#c9a227;
+  --bg:#f5f7f9; --card:#ffffff; --text:#0b1f17; --muted:#64748b;
+  --border:rgba(15,81,50,.12);
+  --shadow: 0 18px 45px rgba(11,31,23,.12);
+  --shadow2: 0 10px 22px rgba(0,0,0,.08);
+
+  --ok:#22c55e;
+  --warn:#f59e0b;
+  --danger:#ef4444;
+  --info:#3b82f6;
+}
+
+[data-theme="dark"]{
+  --bg:#0a1220; --card:#0e1a2b; --text:#eaf4ef; --muted:#9aa4b2;
+  --border:rgba(201,162,39,.20);
+  --shadow: 0 20px 55px rgba(0,0,0,.45);
+  --shadow2: 0 10px 25px rgba(0,0,0,.35);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(1200px 450px at 80% -10%, rgba(201,162,39,.10), transparent 60%),
+    radial-gradient(900px 380px at 10% 0%, rgba(25,135,84,.10), transparent 55%),
+    var(--bg);
+  color: var(--text);
+  font-family:"Cairo", system-ui, -apple-system, Segoe UI, Roboto, Arial;
+}
+
+.app{
+  display:grid;
+  grid-template-columns: 320px 1fr;
+  gap: 18px;
+  padding: 18px 18px 0 18px;
+  min-height: calc(100vh - 78px);
+}
+@media (max-width: 980px){
+  .app{grid-template-columns: 1fr; padding: 14px;}
+}
+
+/* Sidebar */
+.sidebar{position: sticky; top: 78px; height: calc(100vh - 98px); overflow:auto; padding-bottom: 10px;}
+.navCard{
+  background: rgba(255,255,255,.70);
+  border: 1px solid rgba(201,162,39,.18);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  padding: 14px;
+  backdrop-filter: blur(10px);
+}
+[data-theme="dark"] .navCard{background: rgba(14,26,43,.78);}
+
+.navTitle{display:flex; align-items:center; justify-content:space-between; margin-bottom: 10px;}
+.navTitle h3{margin:0; font-size: 15px;}
+.chip{
+  font-size: 12px; padding: 7px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(201,162,39,.28);
+  background: rgba(201,162,39,.10);
+}
+
+.navBtn{
+  width:100%;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  padding: 11px 12px;
+  border-radius: 16px;
+  cursor:pointer;
+  transition: transform .15s ease, background .15s ease, border .15s ease;
+  font-family: inherit;
+}
+.navBtn:hover{
+  transform: translateY(-1px);
+  background: rgba(25,135,84,.10);
+  border: 1px solid rgba(25,135,84,.14);
+}
+.navBtn.active{
+  background:
+    radial-gradient(600px 160px at 30% 0%, rgba(201,162,39,.12), transparent 60%),
+    linear-gradient(135deg, rgba(15,81,50,.14), rgba(25,135,84,.08));
+  border: 1px solid rgba(201,162,39,.28);
+}
+.navHint{font-size: 12px; color: var(--muted); margin-top: 10px; line-height:1.7}
+
+.hr{height:1px; background: rgba(15,81,50,.12); margin: 10px 0}
+
+/* Content */
+.sectionTitle{
+  display:flex; align-items:flex-end; justify-content:space-between; gap:12px;
+  margin: 6px 0 12px 0;
+  flex-wrap: wrap;
+}
+.sectionTitle h2{margin:0; font-size: 18px; letter-spacing:.2px;}
+.sub{margin-top: 4px; color: var(--muted); font-size: 12px;}
+
+.actions{display:flex; gap:10px; flex-wrap:wrap}
+.btn{
+  border: 1px solid rgba(201,162,39,.30);
+  background:
+    radial-gradient(300px 120px at 30% 0%, rgba(201,162,39,.14), transparent 60%),
+    rgba(255,255,255,.55);
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 16px;
+  cursor:pointer;
+  font-family: inherit;
+  transition: transform .15s ease, background .15s ease;
+  box-shadow: var(--shadow2);
+}
+[data-theme="dark"] .btn{background: rgba(14,26,43,.72);}
+.btn:hover{transform: translateY(-1px)}
+.btn.primary{
+  border-color: rgba(25,135,84,.22);
+  background:
+    radial-gradient(400px 140px at 30% 0%, rgba(25,135,84,.16), transparent 60%),
+    rgba(255,255,255,.55);
+}
+.btn.danger{border-color: rgba(239,68,68,.30); background: rgba(239,68,68,.08);}
+.btn.ghost{border-color: rgba(25,135,84,.16); background: rgba(25,135,84,.06);}
+
+/* Cards / Grid */
+.grid{display:grid; grid-template-columns: repeat(12,1fr); gap: 16px;}
+.card{
+  background: rgba(255,255,255,.78);
+  border: 1px solid rgba(201,162,39,.18);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  padding: 16px;
+  backdrop-filter: blur(10px);
+}
+[data-theme="dark"] .card{background: rgba(14,26,43,.78);}
+.span-3{grid-column: span 3;}
+.span-4{grid-column: span 4;}
+.span-5{grid-column: span 5;}
+.span-7{grid-column: span 7;}
+.span-8{grid-column: span 8;}
+.span-12{grid-column: span 12;}
+@media (max-width: 1100px){
+  .span-3,.span-4,.span-5,.span-7,.span-8{grid-column: span 12;}
+}
+
+.kpiTop{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+.kpiIcon{
+  width:52px; height:52px; border-radius: 20px;
+  display:grid; place-items:center;
+  background:
+    radial-gradient(220px 90px at 30% 0%, rgba(201,162,39,.18), transparent 60%),
+    linear-gradient(135deg, rgba(15,81,50,.16), rgba(25,135,84,.08));
+  border: 1px solid rgba(201,162,39,.22);
+  font-size: 24px;
+}
+.kpiTitle{margin:0; font-size: 12px; color: var(--muted);}
+.kpiVal{margin: 8px 0 0; font-size: 30px; font-weight: 900;}
+.kpiTrend{
+  margin-top: 10px;
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(25,135,84,.18);
+  background: rgba(25,135,84,.08);
+  width: fit-content;
+}
+
+/* Live Map */
+.mapWrap{display:flex; gap:14px; flex-wrap: wrap;}
+.legend{display:flex; gap:8px; flex-wrap:wrap;}
+.pill{
+  font-size: 12px; padding: 7px 10px; border-radius: 999px;
+  border: 1px solid rgba(25,135,84,.18);
+  background: rgba(25,135,84,.10);
+}
+.pill.ok{border-color: rgba(34,197,94,.22); background: rgba(34,197,94,.10);}
+.pill.warn{border-color: rgba(245,158,11,.25); background: rgba(245,158,11,.10);}
+.pill.danger{border-color: rgba(239,68,68,.25); background: rgba(239,68,68,.10);}
+.pill.info{border-color: rgba(59,130,246,.25); background: rgba(59,130,246,.10);}
+
+.map{
+  display:grid;
+  grid-template-columns: repeat(6, minmax(88px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+@media (max-width: 680px){ .map{grid-template-columns: repeat(3, minmax(88px, 1fr));} }
+
+.cell{
+  border-radius: 18px;
+  padding: 12px;
+  border: 1px solid rgba(201,162,39,.18);
+  background:
+    radial-gradient(420px 140px at 30% 0%, rgba(201,162,39,.10), transparent 60%),
+    rgba(255,255,255,.70);
+  cursor:pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+  min-height: 92px;
+  position: relative;
+  overflow:hidden;
+}
+[data-theme="dark"] .cell{background: rgba(14,26,43,.78);}
+
+.cell:hover{transform: translateY(-2px); box-shadow: var(--shadow2);}
+.cell .name{font-weight: 900; font-size: 13px;}
+.cell .meta{color: var(--muted); font-size: 12px; margin-top: 6px; line-height:1.5;}
+
+.badgeS{
+  position:absolute;
+  inset-inline-end: 10px;
+  top: 10px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid rgba(15,81,50,.12);
+  background: rgba(15,81,50,.08);
+}
+.badgeS.ok{border-color: rgba(34,197,94,.22); background: rgba(34,197,94,.12);}
+.badgeS.warn{border-color: rgba(245,158,11,.25); background: rgba(245,158,11,.12);}
+.badgeS.danger{border-color: rgba(239,68,68,.25); background: rgba(239,68,68,.12);}
+
+.spark{
+  position:absolute;
+  bottom:-30px;
+  inset-inline-start: -20px;
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  filter: blur(2px);
+  opacity: .35;
+}
+.spark.ok{background: radial-gradient(circle, rgba(34,197,94,.8), transparent 60%);}
+.spark.warn{background: radial-gradient(circle, rgba(245,158,11,.9), transparent 60%);}
+.spark.danger{background: radial-gradient(circle, rgba(239,68,68,.9), transparent 60%);}
+
+/* Lists */
+.list{display:flex; flex-direction:column; gap:10px;}
+.item{
+  border: 1px solid rgba(201,162,39,.18);
+  border-radius: 18px;
+  padding: 12px;
+  background:
+    radial-gradient(520px 160px at 30% 0%, rgba(201,162,39,.10), transparent 60%),
+    rgba(25,135,84,.06);
+}
+.item .t{font-weight: 900;}
+.item .d{color: var(--muted); font-size: 12px; margin-top: 4px; line-height:1.6;}
+.item .row2{display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-top:8px;}
+.tag{
+  font-size: 12px; padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(25,135,84,.18);
+  background: rgba(25,135,84,.10);
+}
+.tag.warn{border-color: rgba(245,158,11,.25); background: rgba(245,158,11,.10);}
+.tag.danger{border-color: rgba(239,68,68,.25); background: rgba(239,68,68,.10);}
+.tag.info{border-color: rgba(59,130,246,.25); background: rgba(59,130,246,.10);}
+
+/* Inputs */
+.input, select, textarea{
+  width:100%;
+  border: 1px solid rgba(201,162,39,.18);
+  background: transparent;
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 16px;
+  outline:none;
+  font-family: inherit;
+}
+textarea{min-height: 120px; resize: vertical;}
+.helper{color: var(--muted); font-size: 12px; margin-top: 6px; line-height:1.6}
+
+/* Drawer / Modal / Toast */
+.drawer, .modal{
+  position: fixed; inset:0; z-index: 999;
+  background: rgba(0,0,0,.30);
+  display:none;
+}
+.drawerPanel{
+  position:absolute; inset-inline-end:0; top:0; height:100%;
+  width: min(440px, 92vw);
+  background: var(--card);
+  border-inline-start: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 14px;
+}
+.modalCard{
+  max-width: 780px;
+  margin: 6vh auto 0 auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  padding: 16px;
+}
+.fieldRow{display:grid; grid-template-columns: 1fr 1fr; gap:12px;}
+@media (max-width: 680px){ .fieldRow{grid-template-columns: 1fr;} }
+
+.toasts{
+  position: fixed;
+  bottom: 18px;
+  inset-inline-start: 18px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  z-index: 1200;
+}
+.toast{
+  background: var(--card);
+  border: 1px solid rgba(201,162,39,.18);
+  box-shadow: var(--shadow2);
+  border-radius: 18px;
+  padding: 12px 14px;
+  min-width: 260px;
+}
+.toast strong{display:block}
+.toast small{color: var(--muted)}
+
+.hidden{display:none !important}
+</style>
+</head>
+
+<body>
+  <div id="header"></div>
+
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="navCard">
+        <div class="navTitle">
+          <h3>التنقل</h3>
+          <span class="chip" id="todayChip">اليوم</span>
+        </div>
+
+        <button class="navBtn active" data-view="dashboard">📊 لوحة التحكم</button>
+        <button class="navBtn" data-view="liveops">🗺️ Live Ops (الخريطة)</button>
+        <button class="navBtn" data-view="incidents">🚨 البلاغات والتصعيد</button>
+        <button class="navBtn" data-view="circulars">📣 التعاميم</button>
+        <button class="navBtn" data-view="reports">📑 التقارير</button>
+
+        <div class="hr"></div>
+
+        <div class="navTitle">
+          <h3>فلترة سريعة</h3>
+          <span class="chip" id="roleChip">الدور: مدير</span>
+        </div>
+
+        <label class="helper" style="margin:0 0 6px 0">الإدارة</label>
+        <select id="filterDept" class="input">
+          <option value="all">كل الإدارات</option>
+        </select>
+
+        <label class="helper" style="margin:10px 0 6px 0">الأولوية</label>
+        <select id="filterSeverity" class="input">
+          <option value="all">الكل</option>
+          <option value="low">منخفض</option>
+          <option value="medium">متوسط</option>
+          <option value="high">مرتفع</option>
+        </select>
+
+        <div class="navHint">
+          💡 النظام يحفظ بيانات الواجهة تلقائيًا (LocalStorage).  
+          جرّب: أنشئ بلاغ “مرتفع” ولا تغلقه… سيصعد تلقائيًا بعد دقائق حسب القواعد.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main>
+      <!-- DASHBOARD -->
+      <section id="view-dashboard">
+        <div class="sectionTitle">
+          <div>
+            <h2>لوحة التحكم</h2>
+            <div class="sub">KPIs تتغير حسب البلاغات + حالة الخريطة + التعاميم</div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="btnNewIncidentTop">بلاغ جديد</button>
+            <button class="btn" id="btnNewCircularTop">تعميم جديد</button>
+            <button class="btn ghost" id="btnReset">إعادة ضبط بيانات الواجهة</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card span-3">
+            <div class="kpiTop">
+              <div>
+                <p class="kpiTitle">الزوار اليوم (واجهة)</p>
+                <div class="kpiVal" id="kpiVisitors">245,000</div>
+              </div>
+              <div class="kpiIcon">👥</div>
+            </div>
+            <div class="kpiTrend" id="kpiVisitorsTrend">▲ 4.1% مقارنة بالأمس</div>
+          </div>
+
+          <div class="card span-3">
+            <div class="kpiTop">
+              <div>
+                <p class="kpiTitle">البلاغات المفتوحة</p>
+                <div class="kpiVal" id="kpiOpenIncidents">0</div>
+              </div>
+              <div class="kpiIcon">🚨</div>
+            </div>
+            <div class="kpiTrend" id="kpiSla">SLA: ممتاز</div>
+          </div>
+
+          <div class="card span-3">
+            <div class="kpiTop">
+              <div>
+                <p class="kpiTitle">نقاط ازدحام على الخريطة</p>
+                <div class="kpiVal" id="kpiHotspots">0</div>
+              </div>
+              <div class="kpiIcon">🗺️</div>
+            </div>
+            <div class="kpiTrend" id="kpiMapStatus">حالة عامة: مستقرة</div>
+          </div>
+
+          <div class="card span-3">
+            <div class="kpiTop">
+              <div>
+                <p class="kpiTitle">التعاميم النشطة</p>
+                <div class="kpiVal" id="kpiCirculars">0</div>
+              </div>
+              <div class="kpiIcon">📣</div>
+            </div>
+            <div class="kpiTrend">آخر تحديث: الآن</div>
+          </div>
+
+          <div class="card span-8">
+            <div class="sectionTitle" style="margin:0 0 10px 0">
+              <div>
+                <h2 style="font-size:16px;margin:0">Live Ops Snapshot</h2>
+                <div class="sub">اضغط على أي قطاع لتعديل الكثافة + إنشاء بلاغ مرتبط</div>
+              </div>
+              <div class="actions">
+                <button class="btn" id="btnRandomizeMap">محاكاة ذروة</button>
+                <button class="btn primary" onclick="setView('liveops')">فتح الخريطة</button>
+              </div>
+            </div>
+
+            <div class="legend">
+              <span class="pill ok">طبيعي</span>
+              <span class="pill warn">ازدحام</span>
+              <span class="pill danger">خطر</span>
+              <span class="pill info">معلومات</span>
+            </div>
+
+            <div style="height:10px"></div>
+            <div class="map" id="mapPreview"></div>
+          </div>
+
+          <div class="card span-4">
+            <div class="sectionTitle" style="margin:0 0 10px 0">
+              <div>
+                <h2 style="font-size:16px;margin:0">آخر البلاغات</h2>
+                <div class="sub">تُظهر التصعيد تلقائيًا حسب القواعد</div>
+              </div>
+              <div class="actions">
+                <button class="btn" onclick="AppUI.toggleNotifications()">الإشعارات</button>
+              </div>
+            </div>
+            <div class="list" id="latestIncidents"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVEOPS -->
+      <section id="view-liveops" class="hidden">
+        <div class="sectionTitle">
+          <div>
+            <h2>الخريطة التشغيلية Live Ops</h2>
+            <div class="sub">تعديل كثافة كل قطاع + ربط البلاغات + سجل مختصر</div>
+          </div>
+          <div class="actions">
+            <button class="btn" id="btnFocusPeak">وضع الذروة</button>
+            <button class="btn primary" id="btnNewIncidentFromMap">بلاغ مرتبط بقطاع</button>
+          </div>
+        </div>
+
+        <div class="card span-12">
+          <div class="legend">
+            <span class="pill ok">طبيعي</span>
+            <span class="pill warn">ازدحام</span>
+            <span class="pill danger">خطر</span>
+            <span class="pill info">معلومات</span>
+            <span class="pill">اضغط على قطاع لتغيير الحالة</span>
+          </div>
+          <div style="height:10px"></div>
+          <div class="map" id="liveMap"></div>
+          <div class="helper">
+            قواعد مثال: إذا بلاغ “مرتفع” ظل مفتوح أكثر من <strong>2 دقيقة</strong> → تصعيد تلقائي.
+            (يمكن تعديلها لاحقًا من لوحة إعدادات)
+          </div>
+        </div>
+      </section>
+
+      <!-- INCIDENTS -->
+      <section id="view-incidents" class="hidden">
+        <div class="sectionTitle">
+          <div>
+            <h2>مركز البلاغات والتصعيد</h2>
+            <div class="sub">إنشاء بلاغ • تعيين إدارة/قطاع • تصعيد • إغلاق • سجل</div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="btnNewIncident">بلاغ جديد</button>
+            <button class="btn" id="btnClearClosed">إخفاء البلاغات المغلقة</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card span-7">
+            <h3 style="margin:0 0 10px 0">قائمة البلاغات</h3>
+            <div class="list" id="incidentList"></div>
+          </div>
+
+          <div class="card span-5">
+            <h3 style="margin:0 0 10px 0">قواعد التصعيد (واجهة)</h3>
+            <div class="helper">
+              - مرتفع: تصعيد بعد 2 دقيقة<br>
+              - متوسط: تصعيد بعد 5 دقائق<br>
+              - منخفض: بدون تصعيد تلقائي
+            </div>
+
+            <div style="height:10px"></div>
+            <h3 style="margin:0 0 10px 0">إحصاءات سريعة</h3>
+            <div class="list" id="incidentStats"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CIRCULARS -->
+      <section id="view-circulars" class="hidden">
+        <div class="sectionTitle">
+          <div>
+            <h2>التعاميم</h2>
+            <div class="sub">عام لكل الإدارات أو مخصص • تتبع • إشعارات</div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="btnNewCircular">تعميم جديد</button>
+          </div>
+        </div>
+
+        <div class="card span-12">
+          <h3 style="margin:0 0 10px 0">آخر التعاميم</h3>
+          <div class="list" id="circularList"></div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="view-reports" class="hidden">
+        <div class="sectionTitle">
+          <div>
+            <h2>التقارير</h2>
+            <div class="sub">يومي • شهري • سنوي (واجهة) + جاهزة للتصدير لاحقًا</div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" onclick="AppUI.toast('تصدير', 'PDF/Excel (واجهة)')">تصدير</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card span-6">
+            <h3 style="margin:0 0 8px 0">تقرير يومي تلقائي (فكرة)</h3>
+            <div class="helper">
+              يلخص: أبرز الأحداث + القرارات + البلاغات الحرجة + توصيات تشغيلية.
+              <br>يمكن بناؤه من بيانات البلاغات والخريطة.
+            </div>
+            <div class="actions" style="margin-top:12px">
+              <button class="btn primary" onclick="AppUI.toast('تقرير يومي', 'تم إنشاء تقرير يومي (واجهة)')">إنشاء</button>
+              <button class="btn" onclick="AppUI.toast('معاينة', 'تم فتح معاينة التقرير (واجهة)')">معاينة</button>
+            </div>
+          </div>
+
+          <div class="card span-6">
+            <h3 style="margin:0 0 8px 0">تقرير شهري / سنوي (فكرة)</h3>
+            <div class="helper">
+              اتجاهات الأداء، مقارنة الفترات، أكثر القطاعات ازدحامًا، أكثر أسباب البلاغات.
+            </div>
+            <div class="actions" style="margin-top:12px">
+              <button class="btn primary" onclick="AppUI.toast('تقرير شهري', 'تم إنشاء تقرير شهري (واجهة)')">شهري</button>
+              <button class="btn" onclick="AppUI.toast('تقرير سنوي', 'تم إنشاء تقرير سنوي (واجهة)')">سنوي</button>
+            </div>
+          </div>
+
+          <div class="card span-12">
+            <h3 style="margin:0 0 8px 0">ملاحظة ابتكارية</h3>
+            <div class="helper">
+              اربط التقارير بـ “تفسير KPI”: لماذا ارتفع/انخفض؟  
+              مثال: “زاد عدد البلاغات بسبب ازدحام قطاع C + تأخر الاستجابة 6 دقائق”.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="footer"></div>
+    </main>
+  </div>
+
+  <!-- Notifications Drawer -->
+  <div class="drawer" id="drawer">
+    <div class="drawerPanel" role="dialog" aria-modal="true">
+      <div class="sectionTitle" style="margin:0 0 10px 0">
+        <div>
+          <h2 style="font-size:16px;margin:0">الإشعارات</h2>
+          <div class="sub">تعاميم + تصعيدات + أحداث خريطة</div>
+        </div>
+        <div class="actions">
+          <button class="btn danger" id="btnCloseDrawer">إغلاق</button>
+        </div>
+      </div>
+      <div class="list" id="notifList"></div>
+    </div>
+  </div>
+
+  <!-- Incident Modal -->
+  <div class="modal" id="modalIncident">
+    <div class="modalCard" role="dialog" aria-modal="true">
+      <div class="sectionTitle" style="margin:0 0 10px 0">
+        <div>
+          <h2 style="font-size:16px;margin:0">إنشاء بلاغ</h2>
+          <div class="sub">اختر الإدارة + القطاع + الأولوية (مع تصعيد تلقائي)</div>
+        </div>
+        <div class="actions">
+          <button class="btn danger" id="btnCloseIncidentModal">إغلاق</button>
+        </div>
+      </div>
+
+      <div class="fieldRow">
+        <div>
+          <label>الإدارة</label>
+          <select id="iDept" class="input"></select>
+        </div>
+        <div>
+          <label>القطاع/الموقع</label>
+          <select id="iSector" class="input"></select>
+        </div>
+      </div>
+
+      <div class="fieldRow" style="margin-top:12px">
+        <div>
+          <label>الأولوية</label>
+          <select id="iSeverity" class="input">
+            <option value="low">منخفض</option>
+            <option value="medium">متوسط</option>
+            <option value="high">مرتفع</option>
+          </select>
+          <div class="helper">مرتفع/متوسط يتم تصعيده تلقائيًا إذا لم يُغلق</div>
+        </div>
+        <div>
+          <label>نوع البلاغ</label>
+          <select id="iType" class="input">
+            <option value="crowd">حشود/ازدحام</option>
+            <option value="safety">أمن وسلامة</option>
+            <option value="ops">تشغيل</option>
+            <option value="water">سقيا</option>
+            <option value="rawda">روضة شريفة</option>
+            <option value="doors">أبواب</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <label>وصف البلاغ</label>
+        <textarea id="iDesc" class="input" placeholder="اكتب التفاصيل..."></textarea>
+      </div>
+
+      <div class="actions" style="justify-content:flex-end; margin-top:12px">
+        <button class="btn" onclick="AppUI.fillSampleIncident()">نموذج</button>
+        <button class="btn primary" id="btnCreateIncident">إنشاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Circular Modal -->
+  <div class="modal" id="modalCircular">
+    <div class="modalCard" role="dialog" aria-modal="true">
+      <div class="sectionTitle" style="margin:0 0 10px 0">
+        <div>
+          <h2 style="font-size:16px;margin:0">إنشاء تعميم</h2>
+          <div class="sub">عام لكل الإدارات أو مخصص • إشعار فوري (واجهة)</div>
+        </div>
+        <div class="actions">
+          <button class="btn danger" id="btnCloseCircularModal">إغلاق</button>
+        </div>
+      </div>
+
+      <div class="fieldRow">
+        <div>
+          <label>نوع الإرسال</label>
+          <select id="cType" class="input">
+            <option value="all">عام لكل الإدارات</option>
+            <option value="dept">مخصص لإدارة</option>
+          </select>
+        </div>
+        <div>
+          <label>الإدارة</label>
+          <select id="cDept" class="input"></select>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <label>عنوان التعميم</label>
+        <input id="cTitle" class="input" placeholder="مثال: تنظيم المسارات وقت الذروة" />
+      </div>
+
+      <div style="margin-top:12px">
+        <label>نص التعميم</label>
+        <textarea id="cBody" class="input" placeholder="اكتب التفاصيل هنا..."></textarea>
+        <div class="helper">سيظهر التعميم في القائمة + إشعار في لوحة الإشعارات</div>
+      </div>
+
+      <div class="actions" style="justify-content:flex-end; margin-top:12px">
+        <button class="btn" onclick="AppUI.fillSampleCircular()">نموذج</button>
+        <button class="btn primary" id="btnSendCircular">إرسال</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Mock Modal -->
+  <div class="modal" id="modalQR">
+    <div class="modalCard" role="dialog" aria-modal="true">
+      <div class="sectionTitle" style="margin:0 0 10px 0">
+        <div>
+          <h2 style="font-size:16px;margin:0">مسح QR (واجهة)</h2>
+          <div class="sub">اختر عنصر تشغيل بسرعة (باب/قطاع/نقطة)</div>
+        </div>
+        <div class="actions">
+          <button class="btn danger" id="btnCloseQR">إغلاق</button>
+        </div>
+      </div>
+      <div class="helper">
+        هذه محاكاة. لاحقًا يمكن ربطها بكاميرا الهاتف + QR فعلي.
+      </div>
+      <div style="height:10px"></div>
+      <div class="fieldRow">
+        <div>
+          <label>اختر عنصر</label>
+          <select id="qrTarget" class="input"></select>
+        </div>
+        <div>
+          <label>إجراء سريع</label>
+          <select id="qrAction" class="input">
+            <option value="open">فتح تفاصيل</option>
+            <option value="incident">إنشاء بلاغ مرتبط</option>
+            <option value="markWarn">تغيير الحالة: ازدحام</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions" style="justify-content:flex-end; margin-top:12px">
+        <button class="btn primary" id="btnRunQR">تنفيذ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Role Picker -->
+  <div class="modal" id="modalRole">
+    <div class="modalCard" role="dialog" aria-modal="true">
+      <div class="sectionTitle" style="margin:0 0 10px 0">
+        <div>
+          <h2 style="font-size:16px;margin:0">تغيير الدور (واجهة)</h2>
+          <div class="sub">محاكاة صلاحيات العرض — يمكن ربطها بـ RBAC لاحقًا</div>
+        </div>
+        <div class="actions">
+          <button class="btn danger" id="btnCloseRole">إغلاق</button>
+        </div>
+      </div>
+
+      <label>الدور</label>
+      <select id="roleSelect" class="input">
+        <option value="admin">مدير</option>
+        <option value="head">رئيس قسم</option>
+        <option value="supervisor">مشرف</option>
+        <option value="staff">موظف</option>
+      </select>
+
+      <div class="helper">
+        مثال: “موظف” يرى عناصر أقل (واجهة). لاحقًا: RBAC/ABAC حقيقي.
+      </div>
+
+      <div class="actions" style="justify-content:flex-end; margin-top:12px">
+        <button class="btn primary" id="btnApplyRole">تطبيق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toasts" id="toasts"></div>
+
+<script>
+/* =========================
+   Safe helpers (XSS-safe)
+========================= */
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, s => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+  }[s]));
+}
+function qs(sel, root=document){ return root.querySelector(sel); }
+function qsa(sel, root=document){ return [...root.querySelectorAll(sel)]; }
+
+/* =========================
+   Storage (Local)
+========================= */
+const STORAGE_KEY = 'nm-liveops-v1';
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch{
+    return null;
+  }
+}
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(AppState));
+  }catch{
+    // ignore
+  }
+}
+
+/* =========================
+   App State (UI Mock but dynamic)
+========================= */
+const DEFAULT_STATE = {
+  theme: localStorage.getItem('theme') || 'light',
+  view: 'dashboard',
+  role: 'admin',
+  depts: [
+    {id:'doors', name:'الأبواب', icon:'🚪'},
+    {id:'crowd', name:'الحشود والتفويج', icon:'👥'},
+    {id:'rawda', name:'زيارة الروضة الشريفة', icon:'🕋'},
+    {id:'water', name:'السقيا', icon:'💧'},
+    {id:'safety', name:'الأمن والسلامة', icon:'🛡️'},
+    {id:'ops', name:'العمليات', icon:'⚙️'},
+    {id:'field', name:'العمليات الميدانية', icon:'🚓'},
+  ],
+  // 12 قطاعات (قابل للزيادة)
+  sectors: [
+    {id:'A', name:'قطاع A', density: 20},
+    {id:'B', name:'قطاع B', density: 25},
+    {id:'C', name:'قطاع C', density: 35},
+    {id:'D', name:'قطاع D', density: 15},
+    {id:'E', name:'قطاع E', density: 22},
+    {id:'F', name:'قطاع F', density: 18},
+    {id:'G', name:'قطاع G', density: 28},
+    {id:'H', name:'قطاع H', density: 12},
+    {id:'I', name:'قطاع I', density: 30},
+    {id:'J', name:'قطاع J', density: 16},
+    {id:'K', name:'قطاع K', density: 10},
+    {id:'L', name:'قطاع L', density: 26},
+  ],
+  incidents: [],
+  circulars: [],
+  notifications: [],
+  hideClosed: true,
+  // escalation rules in minutes (UI)
+  rules: { high: 2, medium: 5 }
+};
+
+const saved = loadState();
+const AppState = saved ? saved : structuredClone(DEFAULT_STATE);
+
+/* =========================
+   Theme
+========================= */
+function setTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  AppState.theme = theme;
+  localStorage.setItem('theme', theme);
+  saveState();
+}
+
+/* =========================
+   Toast
+========================= */
+function toast(title, desc=''){
+  const box = qs('#toasts');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<strong>${escapeHtml(title)}</strong>${desc?`<small>${escapeHtml(desc)}</small>`:''}`;
+  box.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateY(6px)'; }, 2600);
+  setTimeout(()=>{ t.remove(); }, 3200);
+}
+
+/* =========================
+   Role (mock permissions)
+========================= */
+function roleLabel(role){
+  return ({admin:'مدير', head:'رئيس قسم', supervisor:'مشرف', staff:'موظف'}[role]) || 'مستخدم';
+}
+function applyRoleToHeader(){
+  // header loaded via template - update if exists
+  const roleBadge = qs('#roleBadge');
+  const userRoleText = qs('#userRoleText');
+  const roleChip = qs('#roleChip');
+  if(roleBadge) roleBadge.textContent = roleLabel(AppState.role);
+  if(userRoleText) userRoleText.textContent = roleLabel(AppState.role) + ' النظام';
+  if(roleChip) roleChip.textContent = 'الدور: ' + roleLabel(AppState.role);
+}
+function roleVisibilityFilter(items){
+  // مجرد محاكاة: الموظف يرى أقل
+  if(AppState.role === 'staff'){
+    return items.slice(0, Math.min(items.length, 4));
+  }
+  return items;
+}
+
+/* =========================
+   Navigation
+========================= */
+function setView(view){
+  AppState.view = view;
+  ['dashboard','liveops','incidents','circulars','reports'].forEach(v => qs('#view-'+v).classList.add('hidden'));
+  qs('#view-'+view).classList.remove('hidden');
+  qsa('.navBtn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  saveState();
+}
+
+/* =========================
+   Departments dropdowns
+========================= */
+function fillDeptOptions(){
+  const filterDept = qs('#filterDept');
+  const iDept = qs('#iDept');
+  const cDept = qs('#cDept');
+
+  const options = AppState.depts.map(d => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.name)}</option>`).join('');
+  filterDept.innerHTML = `<option value="all">كل الإدارات</option>${options}`;
+  iDept.innerHTML = options;
+  cDept.innerHTML = options;
+}
+
+/* =========================
+   Sector dropdown for incidents
+========================= */
+function fillSectorOptions(){
+  const iSector = qs('#iSector');
+  const opts = AppState.sectors.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+  iSector.innerHTML = opts;
+}
+
+/* =========================
+   Map: density -> status
+========================= */
+function densityStatus(d){
+  if(d >= 75) return 'danger';
+  if(d >= 45) return 'warn';
+  return 'ok';
+}
+function statusLabel(s){
+  return ({ok:'طبيعي', warn:'ازدحام', danger:'خطر'}[s]) || '—';
+}
+function mapCellHTML(sector){
+  const st = densityStatus(sector.density);
+  return `
+    <div class="cell" data-sector="${escapeHtml(sector.id)}" title="اضغط لتغيير الحالة">
+      <div class="spark ${st}"></div>
+      <div class="badgeS ${st}">${statusLabel(st)}</div>
+      <div class="name">${escapeHtml(sector.name)}</div>
+      <div class="meta">
+        كثافة: <strong>${sector.density}%</strong><br>
+        اضغط للتبديل: طبيعي → ازدحام → خطر
+      </div>
+    </div>
+  `;
+}
+function renderMap(containerId){
+  const el = qs('#' + containerId);
+  const viewSectors = roleVisibilityFilter(AppState.sectors);
+  el.innerHTML = viewSectors.map(mapCellHTML).join('');
+
+  qsa(`#${containerId} .cell`).forEach(cell => {
+    cell.addEventListener('click', () => {
+      const id = cell.dataset.sector;
+      const s = AppState.sectors.find(x => x.id === id);
+      if(!s) return;
+
+      // cycle densities (20 -> 55 -> 85 -> 20)
+      if(s.density < 45) s.density = 55;
+      else if(s.density < 75) s.density = 85;
+      else s.density = 20;
+
+      AppState.notifications.unshift({
+        t: 'تحديث خريطة',
+        d: `${s.name} أصبحت: ${statusLabel(densityStatus(s.density))} (${s.density}%)`,
+        ts: Date.now()
+      });
+
+      saveState();
+      rerenderAll();
+      toast('تم تحديث القطاع', `${s.name}: ${statusLabel(densityStatus(s.density))}`);
+    });
+  });
+}
+
+/* =========================
+   Incidents
+========================= */
+function severityLabel(v){ return ({low:'منخفض', medium:'متوسط', high:'مرتفع'}[v]) || v; }
+function severityTagClass(v){ return ({low:'info', medium:'warn', high:'danger'}[v]) || 'info'; }
+function deptNameById(id){
+  const d = AppState.depts.find(x=>x.id===id);
+  return d ? d.name : id;
+}
+function sectorNameById(id){
+  const s = AppState.sectors.find(x=>x.id===id);
+  return s ? s.name : id;
+}
+function incidentTag(inc){
+  const tClass = severityTagClass(inc.severity);
+  return `<span class="tag ${tClass}">أولوية: ${escapeHtml(severityLabel(inc.severity))}</span>`;
+}
+function escalationText(inc){
+  if(inc.status === 'closed') return 'مغلق';
+  if(inc.escalated) return 'تم التصعيد';
+  return 'قيد المتابعة';
+}
+function renderIncidents(){
+  const list = qs('#incidentList');
+  const stats = qs('#incidentStats');
+
+  const deptFilter = qs('#filterDept').value;
+  const sevFilter = qs('#filterSeverity').value;
+
+  let arr = [...AppState.incidents].sort((a,b)=> b.createdAt - a.createdAt);
+
+  if(AppState.hideClosed){
+    arr = arr.filter(x => x.status !== 'closed');
+  }
+  if(deptFilter !== 'all'){
+    arr = arr.filter(x => x.dept === deptFilter);
+  }
+  if(sevFilter !== 'all'){
+    arr = arr.filter(x => x.severity === sevFilter);
+  }
+
+  // role filter (mock)
+  arr = roleVisibilityFilter(arr);
+
+  if(arr.length === 0){
+    list.innerHTML = `<div class="helper">لا توجد بلاغات مطابقة للفلاتر الحالية.</div>`;
+  }else{
+    list.innerHTML = arr.map(inc => `
+      <div class="item" data-incident="${escapeHtml(inc.id)}">
+        <div class="t">${escapeHtml(inc.title)}</div>
+        <div class="d">
+          الإدارة: <strong>${escapeHtml(deptNameById(inc.dept))}</strong> •
+          القطاع: <strong>${escapeHtml(sectorNameById(inc.sector))}</strong><br>
+          الوصف: ${escapeHtml(inc.desc || '—')}
+        </div>
+        <div class="row2">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">
+            ${incidentTag(inc)}
+            <span class="tag">${escapeHtml(escalationText(inc))}</span>
+            <span class="tag">العمر: <strong>${minutesSince(inc.createdAt)}د</strong></span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <button class="btn" data-act="escalate">تصعيد</button>
+            <button class="btn primary" data-act="resolve">إغلاق</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    qsa('#incidentList .item').forEach(el=>{
+      const id = el.dataset.incident;
+      el.querySelector('[data-act="escalate"]').addEventListener('click', ()=> manualEscalate(id));
+      el.querySelector('[data-act="resolve"]').addEventListener('click', ()=> closeIncident(id));
+    });
+  }
+
+  // stats
+  const open = AppState.incidents.filter(x=> x.status !== 'closed').length;
+  const escalated = AppState.incidents.filter(x=> x.escalated).length;
+  const high = AppState.incidents.filter(x=> x.status !== 'closed' && x.severity==='high').length;
+
+  stats.innerHTML = `
+    <div class="item"><div class="t">مفتوحة</div><div class="d"><strong>${open}</strong></div></div>
+    <div class="item"><div class="t">مُصعّدة</div><div class="d"><strong>${escalated}</strong></div></div>
+    <div class="item"><div class="t">مرتفعة مفتوحة</div><div class="d"><strong>${high}</strong></div></div>
+  `;
+}
+
+function minutesSince(ts){
+  const diff = Date.now() - ts;
+  return Math.max(0, Math.floor(diff / 60000));
+}
+
+function createIncident(payload){
+  const id = 'INC-' + Math.random().toString(36).slice(2,8).toUpperCase();
+  const dept = payload.dept;
+  const sector = payload.sector;
+  const severity = payload.severity;
+
+  const inc = {
+    id,
+    title: payload.title || 'بلاغ جديد',
+    dept,
+    sector,
+    severity,
+    type: payload.type || 'ops',
+    desc: payload.desc || '',
+    status: 'open',
+    createdAt: Date.now(),
+    escalated: false
+  };
+
+  AppState.incidents.unshift(inc);
+  AppState.notifications.unshift({
+    t: 'بلاغ جديد',
+    d: `${deptNameById(dept)} • ${sectorNameById(sector)} • ${severityLabel(severity)}`,
+    ts: Date.now()
+  });
+
+  // If high/medium, schedule escalation via tick loop (no setTimeout flood)
+  saveState();
+  rerenderAll();
+  toast('تم إنشاء بلاغ', `${inc.title} (${severityLabel(severity)})`);
+}
+
+function manualEscalate(id){
+  const inc = AppState.incidents.find(x=>x.id===id);
+  if(!inc || inc.status==='closed') return;
+
+  inc.escalated = true;
+  AppState.notifications.unshift({
+    t: 'تصعيد يدوي',
+    d: `${inc.title} • ${deptNameById(inc.dept)} • ${sectorNameById(inc.sector)}`,
+    ts: Date.now()
+  });
+
+  saveState();
+  rerenderAll();
+  toast('تم التصعيد', inc.title);
+}
+
+function closeIncident(id){
+  const inc = AppState.incidents.find(x=>x.id===id);
+  if(!inc) return;
+  inc.status = 'closed';
+  AppState.notifications.unshift({
+    t: 'إغلاق بلاغ',
+    d: `${inc.title} • تم الإغلاق`,
+    ts: Date.now()
+  });
+  saveState();
+  rerenderAll();
+  toast('تم إغلاق البلاغ', inc.title);
+}
+
+/* =========================
+   Auto Escalation Engine
+   - high: 2 min
+   - medium: 5 min
+========================= */
+function escalationTick(){
+  const now = Date.now();
+  for(const inc of AppState.incidents){
+    if(inc.status === 'closed') continue;
+    if(inc.escalated) continue;
+
+    if(inc.severity === 'high'){
+      if(now - inc.createdAt >= AppState.rules.high * 60000){
+        inc.escalated = true;
+        AppState.notifications.unshift({
+          t: 'تصعيد تلقائي',
+          d: `${inc.title} (مرتفع) • تجاوز ${AppState.rules.high} دقائق`,
+          ts: Date.now()
+        });
+        toast('تصعيد تلقائي', inc.title);
+      }
+    }else if(inc.severity === 'medium'){
+      if(now - inc.createdAt >= AppState.rules.medium * 60000){
+        inc.escalated = true;
+        AppState.notifications.unshift({
+          t: 'تصعيد تلقائي',
+          d: `${inc.title} (متوسط) • تجاوز ${AppState.rules.medium} دقائق`,
+          ts: Date.now()
+        });
+        toast('تصعيد تلقائي', inc.title);
+      }
+    }
+  }
+  saveState();
+  // لا نعمل rerender كل ثانية لتوفير الأداء: نحدّث كل 10 ثوانٍ من loop خارجي
+}
+
+/* =========================
+   Circulars
+========================= */
+function renderCirculars(){
+  const list = qs('#circularList');
+  const arr = roleVisibilityFilter([...AppState.circulars]).sort((a,b)=> b.ts - a.ts);
+
+  if(arr.length === 0){
+    list.innerHTML = `<div class="helper">لا توجد تعاميم حتى الآن.</div>`;
+    return;
+  }
+
+  list.innerHTML = arr.map(c => `
+    <div class="item">
+      <div class="t">${escapeHtml(c.title)}</div>
+      <div class="d">
+        النوع: <strong>${c.type === 'all' ? 'عام' : 'مخصص'}</strong>
+        ${c.type==='dept' ? `• الإدارة: <strong>${escapeHtml(deptNameById(c.dept))}</strong>` : ''}
+        <br>${escapeHtml(c.body)}
+      </div>
+      <div class="row2">
+        <span class="tag">${new Date(c.ts).toLocaleString('ar-SA')}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function createCircular(payload){
+  const c = {
+    id: 'C-' + Math.random().toString(36).slice(2,8).toUpperCase(),
+    type: payload.type,
+    dept: payload.dept || 'all',
+    title: payload.title || 'تعميم',
+    body: payload.body || '',
+    ts: Date.now()
+  };
+  AppState.circulars.unshift(c);
+  AppState.notifications.unshift({
+    t: 'تعميم جديد',
+    d: `${c.type==='all'?'عام لكل الإدارات':('مخصص لإدارة: '+deptNameById(c.dept))} • ${c.title}`,
+    ts: Date.now()
+  });
+  saveState();
+  rerenderAll();
+  toast('تم إرسال التعميم', c.title);
+}
+
+/* =========================
+   Notifications drawer
+========================= */
+function renderNotifications(){
+  const list = qs('#notifList');
+  const arr = roleVisibilityFilter([...AppState.notifications]).slice(0, 25);
+
+  if(arr.length === 0){
+    list.innerHTML = `<div class="helper">لا توجد إشعارات.</div>`;
+    return;
+  }
+
+  list.innerHTML = arr.map(n => `
+    <div class="item">
+      <div class="t">${escapeHtml(n.t)}</div>
+      <div class="d">${escapeHtml(n.d)}</div>
+      <div class="row2"><span class="tag">${new Date(n.ts).toLocaleString('ar-SA')}</span></div>
+    </div>
+  `).join('');
+}
+
+/* =========================
+   Dashboard summaries
+========================= */
+function renderKPIs(){
+  // Visitors just mock; keep but adjust trend
+  qs('#kpiVisitors').textContent = '245,000';
+  qs('#kpiVisitorsTrend').textContent = `▲ ${(Math.random()*5).toFixed(1)}% مقارنة بالأمس`;
+
+  const open = AppState.incidents.filter(x=> x.status !== 'closed').length;
+  qs('#kpiOpenIncidents').textContent = String(open);
+
+  // SLA mock based on open + escalated
+  const escalatedOpen = AppState.incidents.filter(x=> x.status !== 'closed' && x.escalated).length;
+  const sla = escalatedOpen > 0 ? 'يحتاج متابعة' : (open > 8 ? 'متوسط' : 'ممتاز');
+  qs('#kpiSla').textContent = `SLA: ${sla}`;
+
+  const hotspots = AppState.sectors.filter(s => densityStatus(s.density) !== 'ok').length;
+  qs('#kpiHotspots').textContent = String(hotspots);
+  qs('#kpiMapStatus').textContent = hotspots >= 4 ? 'حالة عامة: ذروة/حسّاسة' : (hotspots >= 1 ? 'حالة عامة: انتباه' : 'حالة عامة: مستقرة');
+
+  qs('#kpiCirculars').textContent = String(AppState.circulars.length);
+}
+
+function renderLatestIncidents(){
+  const el = qs('#latestIncidents');
+  let arr = [...AppState.incidents].sort((a,b)=> b.createdAt - a.createdAt);
+  if(AppState.hideClosed) arr = arr.filter(x => x.status !== 'closed');
+  arr = roleVisibilityFilter(arr).slice(0, 5);
+
+  if(arr.length === 0){
+    el.innerHTML = `<div class="helper">لا توجد بلاغات مفتوحة.</div>`;
+    return;
+  }
+
+  el.innerHTML = arr.map(inc => `
+    <div class="item">
+      <div class="t">${escapeHtml(inc.title)}</div>
+      <div class="d">
+        ${deptNameById(inc.dept)} • ${sectorNameById(inc.sector)} •
+        <strong>${severityLabel(inc.severity)}</strong>
+      </div>
+      <div class="row2">
+        ${incidentTag(inc)}
+        <button class="btn" onclick="setView('incidents')">فتح</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* =========================
+   Search highlight (simple)
+========================= */
+function searchGlobal(text){
+  const q = (text||'').trim().toLowerCase();
+  if(!q) return;
+
+  // Search sectors by name -> toast first match
+  const s = AppState.sectors.find(x => x.name.toLowerCase().includes(q) || x.id.toLowerCase()===q);
+  if(s){
+    toast('نتيجة البحث', `قطاع: ${s.name} (${s.density}%)`);
+    return;
+  }
+
+  // Search dept
+  const d = AppState.depts.find(x => x.name.toLowerCase().includes(q));
+  if(d){
+    toast('نتيجة البحث', `إدارة: ${d.name}`);
+    return;
+  }
+
+  // Search incident title
+  const inc = AppState.incidents.find(x => (x.title||'').toLowerCase().includes(q));
+  if(inc){
+    toast('نتيجة البحث', `بلاغ: ${inc.title}`);
+    return;
+  }
+}
+
+/* =========================
+   Modals
+========================= */
+function openModal(id){ qs('#'+id).style.display = 'block'; }
+function closeModal(id){ qs('#'+id).style.display = 'none'; }
+
+function fillSampleIncident(){
+  qs('#iDept').value = 'crowd';
+  qs('#iSector').value = 'C';
+  qs('#iSeverity').value = 'high';
+  qs('#iType').value = 'crowd';
+  qs('#iDesc').value = 'ازدحام ملحوظ في القطاع C عند نقطة التفويج. نحتاج تعزيز فرق المساندة وتوجيه مسار بديل.';
+}
+
+function fillSampleCircular(){
+  qs('#cType').value = 'all';
+  qs('#cDept').value = 'doors';
+  qs('#cTitle').value = 'تنظيم المسارات وقت الذروة';
+  qs('#cBody').value =
+`يرجى الالتزام بتوجيهات توزيع الفرق داخل المسارات المحددة وتحديث نقاط التجمع:
+- تعزيز فرق المساندة في القطاع الأوسط
+- متابعة المؤشرات كل 15 دقيقة
+- رفع البلاغات عبر المنصة عند الحاجة`;
+}
+
+/* =========================
+   QR Mock
+========================= */
+function openQRMock(){
+  // build targets
+  const sel = qs('#qrTarget');
+  const targets = [
+    ...AppState.sectors.map(s => ({id:'sector:'+s.id, name:`${s.name} (قطاع)`})),
+    ...AppState.depts.map(d => ({id:'dept:'+d.id, name:`${d.name} (إدارة)`}))
+  ];
+  sel.innerHTML = targets.map(t=> `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join('');
+  openModal('modalQR');
+}
+
+/* =========================
+   Randomize / Peak mode
+========================= */
+function randomizeMap(mode='normal'){
+  for(const s of AppState.sectors){
+    if(mode === 'peak'){
+      s.density = Math.min(95, 40 + Math.floor(Math.random()*60));
+    }else{
+      s.density = Math.min(85, 10 + Math.floor(Math.random()*55));
+    }
+  }
+  AppState.notifications.unshift({
+    t: 'محاكاة خريطة',
+    d: mode==='peak' ? 'تم تفعيل وضع الذروة على الخريطة' : 'تم تحديث الخريطة (محاكاة)',
+    ts: Date.now()
+  });
+  saveState();
+  rerenderAll();
+  toast('تم تحديث الخريطة', mode==='peak' ? 'وضع الذروة' : 'محاكاة');
+}
+
+/* =========================
+   Rerender All
+========================= */
+function rerenderAll(){
+  renderKPIs();
+  renderMap('mapPreview');
+  renderMap('liveMap');
+  renderLatestIncidents();
+  renderIncidents();
+  renderCirculars();
+  renderNotifications();
+}
+
+/* =========================
+   Templates loader
+========================= */
+async function loadTemplate(id, file){
+  const el = document.getElementById(id);
+  const res = await fetch(file, { cache:'no-store' });
+  if(!res.ok) throw new Error('Failed to load ' + file);
+  el.innerHTML = await res.text();
+}
+
+/* =========================
+   Expose UI for header
+========================= */
+window.AppUI = {
+  toast,
+  toggleTheme(){
+    const next = (AppState.theme === 'light') ? 'dark' : 'light';
+    setTheme(next);
+    toast('تم تغيير المظهر', next === 'dark' ? 'الوضع الليلي' : 'الوضع النهاري');
+  },
+  toggleNotifications(){
+    const d = qs('#drawer');
+    d.style.display = (d.style.display === 'block') ? 'none' : 'block';
+    renderNotifications();
+  },
+  search(text){ searchGlobal(text); },
+  openAuth(mode){
+    toast(mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب', 'واجهة جاهزة للربط بـ JWT + Roles');
+  },
+  fillSampleIncident,
+  fillSampleCircular,
+  openQRMock,
+  openRolePicker(){
+    qs('#roleSelect').value = AppState.role;
+    openModal('modalRole');
+  }
+};
+
+/* =========================
+   Boot
+========================= */
+(async function boot(){
+  setTheme(AppState.theme);
+
+  await loadTemplate('header', 'header.html');
+  await loadTemplate('footer', 'footer.html');
+
+  // Date chip
+  const now = new Date();
+  qs('#todayChip').textContent = now.toLocaleDateString('ar-SA', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  // Fill dropdowns
+  fillDeptOptions();
+  fillSectorOptions();
+
+  // Apply role to UI
+  applyRoleToHeader();
+
+  // Sidebar nav
+  qsa('.navBtn').forEach(btn => btn.addEventListener('click', ()=> setView(btn.dataset.view)));
+
+  // Filters
+  qs('#filterDept').addEventListener('change', ()=> { renderIncidents(); });
+  qs('#filterSeverity').addEventListener('change', ()=> { renderIncidents(); });
+
+  // Buttons - incidents
+  const openIncidentModal = () => openModal('modalIncident');
+  qs('#btnNewIncident').addEventListener('click', openIncidentModal);
+  qs('#btnNewIncidentTop').addEventListener('click', openIncidentModal);
+  qs('#btnNewIncidentFromMap').addEventListener('click', openIncidentModal);
+
+  qs('#btnCloseIncidentModal').addEventListener('click', ()=> closeModal('modalIncident'));
+  qs('#modalIncident').addEventListener('click', (e)=> { if(e.target.id==='modalIncident') closeModal('modalIncident'); });
+
+  qs('#btnCreateIncident').addEventListener('click', ()=>{
+    const dept = qs('#iDept').value;
+    const sector = qs('#iSector').value;
+    const severity = qs('#iSeverity').value;
+    const type = qs('#iType').value;
+    const desc = qs('#iDesc').value.trim();
+
+    const title = `بلاغ ${severityLabel(severity)} - ${deptNameById(dept)}`;
+    createIncident({ dept, sector, severity, type, desc, title });
+    closeModal('modalIncident');
+  });
+
+  // Hide closed
+  qs('#btnClearClosed').addEventListener('click', ()=>{
+    AppState.hideClosed = !AppState.hideClosed;
+    saveState();
+    renderIncidents();
+    toast('تصفية البلاغات', AppState.hideClosed ? 'إخفاء المغلق' : 'إظهار المغلق');
+  });
+
+  // Circulars
+  const openCircularModal = () => openModal('modalCircular');
+  qs('#btnNewCircular').addEventListener('click', openCircularModal);
+  qs('#btnNewCircularTop').addEventListener('click', openCircularModal);
+
+  qs('#btnCloseCircularModal').addEventListener('click', ()=> closeModal('modalCircular'));
+  qs('#modalCircular').addEventListener('click', (e)=> { if(e.target.id==='modalCircular') closeModal('modalCircular'); });
+
+  qs('#btnSendCircular').addEventListener('click', ()=>{
+    const type = qs('#cType').value;
+    const dept = qs('#cDept').value;
+    const title = qs('#cTitle').value.trim() || 'تعميم';
+    const body = qs('#cBody').value.trim() || '—';
+    createCircular({ type, dept, title, body });
+    closeModal('modalCircular');
+  });
+
+  // Drawer
+  qs('#btnCloseDrawer').addEventListener('click', ()=> { qs('#drawer').style.display='none'; });
+  qs('#drawer').addEventListener('click', (e)=>{ if(e.target.id==='drawer') qs('#drawer').style.display='none'; });
+
+  // QR mock
+  qs('#btnCloseQR').addEventListener('click', ()=> closeModal('modalQR'));
+  qs('#modalQR').addEventListener('click', (e)=> { if(e.target.id==='modalQR') closeModal('modalQR'); });
+
+  qs('#btnRunQR').addEventListener('click', ()=>{
+    const target = qs('#qrTarget').value;
+    const action = qs('#qrAction').value;
+
+    if(action === 'open'){
+      toast('QR', `فتح: ${target}`);
+    }else if(action === 'incident'){
+      // open incident modal and prefill
+      const [kind, id] = target.split(':');
+      if(kind === 'sector') qs('#iSector').value = id;
+      if(kind === 'dept') qs('#iDept').value = id;
+      qs('#iSeverity').value = 'medium';
+      qs('#iDesc').value = `بلاغ مرتبط بـ ${target} (من QR)`;
+      openModal('modalIncident');
+    }else if(action === 'markWarn'){
+      const [kind, id] = target.split(':');
+      if(kind === 'sector'){
+        const s = AppState.sectors.find(x=>x.id===id);
+        if(s){ s.density = Math.max(s.density, 55); }
+        AppState.notifications.unshift({t:'QR', d:`تم تحديث ${sectorNameById(id)} إلى ازدحام`, ts: Date.now()});
+        saveState();
+        rerenderAll();
+      }
+    }
+    closeModal('modalQR');
+  });
+
+  // Role picker
+  qs('#btnCloseRole').addEventListener('click', ()=> closeModal('modalRole'));
+  qs('#modalRole').addEventListener('click', (e)=> { if(e.target.id==='modalRole') closeModal('modalRole'); });
+
+  qs('#btnApplyRole').addEventListener('click', ()=>{
+    AppState.role = qs('#roleSelect').value;
+    applyRoleToHeader();
+    saveState();
+    rerenderAll();
+    closeModal('modalRole');
+    toast('تم تغيير الدور', roleLabel(AppState.role));
+  });
+
+  // Map actions
+  qs('#btnRandomizeMap').addEventListener('click', ()=> randomizeMap('normal'));
+  qs('#btnFocusPeak').addEventListener('click', ()=> randomizeMap('peak'));
+  qs('#btnFocusPeak').addEventListener('dblclick', ()=> randomizeMap('normal'));
+
+  // Reset
+  qs('#btnReset').addEventListener('click', ()=>{
+    localStorage.removeItem(STORAGE_KEY);
+    toast('إعادة ضبط', 'أعد تحميل الصفحة لتطبيق الإعدادات الافتراضية');
+  });
+
+  // Close modals on ESC
+  window.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape'){
+      qs('#drawer').style.display='none';
+      ['modalIncident','modalCircular','modalQR','modalRole'].forEach(id => closeModal(id));
+    }
+  });
+
+  // Initial render
+  rerenderAll();
+  toast('مرحبًا', 'تم تحميل Live Ops الديناميكية');
+
+  // Escalation loop (أداء: كل 10 ثوانٍ)
+  setInterval(() => {
+    escalationTick();
+    rerenderAll();
+  }, 10000);
+
+})();
+</script>
+</body>
+</html>
